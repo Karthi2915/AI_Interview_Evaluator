@@ -1,6 +1,6 @@
 import { Typography, Box, Grid, Divider } from '@mui/material';
 import Image from 'next/image';
-import UserDetailsForm from './UserDetailsForm';
+import UserDetailsForm from '../UserDetailsForm';
 
 function FeatureBox({ title, text, image }) {
   return (
