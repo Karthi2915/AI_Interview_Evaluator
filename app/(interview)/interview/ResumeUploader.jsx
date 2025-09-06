@@ -1,10 +1,8 @@
-// Update your ResumeUploader.jsx to include navigation after processing
-
 'use client';
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Upload, FileText, Loader, CheckCircle, AlertCircle } from 'lucide-react';
+import { Upload, FileText, Loader, CheckCircle, AlertCircle, X } from 'lucide-react';
 
 export default function ResumeUploader({ onQuestionsGenerated }) {
   const [file, setFile] = useState(null);
@@ -50,11 +48,6 @@ export default function ResumeUploader({ onQuestionsGenerated }) {
       if (onQuestionsGenerated) {
         onQuestionsGenerated(questions);
       }
-      
-      // Auto-navigate after 2 seconds
-      setTimeout(() => {
-        router.push('/interview');
-      }, 2000);
       
     } catch (error) {
       console.error('Error processing resume:', error);
@@ -183,12 +176,19 @@ export default function ResumeUploader({ onQuestionsGenerated }) {
     return 'General';
   };
 
+  const clearFile = () => {
+    setFile(null);
+    setError('');
+    setSuccess(false);
+    setParsedText('');
+  };
+
   return (
-    <div className="w-full max-w-2xl mx-auto">
-      <div className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center hover:border-gray-400 transition-colors">
-        <Upload className="mx-auto h-12 w-12 text-gray-400 mb-4" />
-        <h3 className="text-lg font-semibold mb-2">Upload Your Resume</h3>
-        <p className="text-gray-600 mb-6">
+    <div className="w-full max-w-3xl mx-auto">
+      <div className="border-2 border-dashed border-blue-300 rounded-2xl p-12 text-center hover:border-blue-400 transition-colors bg-blue-50/30">
+        <Upload className="mx-auto h-16 w-16 text-blue-400 mb-6" />
+        <h3 className="text-2xl font-semibold mb-3 text-gray-900">Upload Your Resume</h3>
+        <p className="text-gray-600 mb-8 text-lg">
           Upload your PDF resume and we'll generate personalized interview questions based on your experience
         </p>
         
@@ -203,39 +203,47 @@ export default function ResumeUploader({ onQuestionsGenerated }) {
         
         <label
           htmlFor="resume-upload"
-          className={`bg-blue-500 text-white px-6 py-3 rounded-lg cursor-pointer hover:bg-blue-600 inline-flex items-center gap-2 transition-colors ${
+          className={`bg-blue-600 text-white px-8 py-4 rounded-xl cursor-pointer hover:bg-blue-700 inline-flex items-center gap-3 transition-colors font-semibold text-lg ${
             isProcessing ? 'opacity-50 cursor-not-allowed' : ''
           }`}
         >
           {isProcessing ? (
             <>
-              <Loader className="h-4 w-4 animate-spin" />
+              <Loader className="h-5 w-5 animate-spin" />
               Processing Resume...
             </>
           ) : (
             <>
-              <FileText className="h-4 w-4" />
+              <FileText className="h-5 w-5" />
               Choose PDF File
             </>
           )}
         </label>
         
-        <p className="text-sm text-gray-500 mt-2">Maximum file size: 5MB</p>
+        <p className="text-sm text-gray-500 mt-4">Maximum file size: 5MB</p>
       </div>
 
       {/* File Status */}
       {file && (
-        <div className="mt-4 p-4 bg-gray-50 rounded-lg">
-          <div className="flex items-center gap-3">
-            <FileText className="h-5 w-5 text-blue-500" />
+        <div className="mt-6 p-6 bg-white rounded-2xl shadow-sm border border-gray-100">
+          <div className="flex items-center gap-4">
+            <FileText className="h-8 w-8 text-blue-500 flex-shrink-0" />
             <div className="flex-1">
-              <p className="font-medium">{file.name}</p>
-              <p className="text-sm text-gray-600">
+              <p className="font-semibold text-lg text-gray-900">{file.name}</p>
+              <p className="text-gray-600">
                 {(file.size / 1024 / 1024).toFixed(2)} MB
               </p>
             </div>
             {success && (
-              <CheckCircle className="h-5 w-5 text-green-500" />
+              <CheckCircle className="h-8 w-8 text-green-500" />
+            )}
+            {!success && (
+              <button
+                onClick={clearFile}
+                className="p-2 text-gray-400 hover:text-red-500 transition-colors"
+              >
+                <X className="h-6 w-6" />
+              </button>
             )}
           </div>
         </div>
@@ -243,27 +251,27 @@ export default function ResumeUploader({ onQuestionsGenerated }) {
 
       {/* Error Message */}
       {error && (
-        <div className="mt-4 p-4 bg-red-50 border border-red-200 rounded-lg flex items-center gap-3">
-          <AlertCircle className="h-5 w-5 text-red-500 flex-shrink-0" />
-          <p className="text-red-700">{error}</p>
+        <div className="mt-6 p-6 bg-red-50 border-2 border-red-200 rounded-2xl flex items-center gap-4">
+          <AlertCircle className="h-6 w-6 text-red-500 flex-shrink-0" />
+          <p className="text-red-700 font-medium">{error}</p>
         </div>
       )}
 
       {/* Success Message */}
       {success && (
-        <div className="mt-4 p-4 bg-green-50 border border-green-200 rounded-lg">
-          <div className="flex items-center gap-3 mb-3">
-            <CheckCircle className="h-5 w-5 text-green-500 flex-shrink-0" />
+        <div className="mt-6 p-6 bg-green-50 border-2 border-green-200 rounded-2xl">
+          <div className="flex items-center gap-4 mb-4">
+            <CheckCircle className="h-6 w-6 text-green-500 flex-shrink-0" />
             <div>
-              <p className="text-green-700 font-medium">Resume processed successfully!</p>
-              <p className="text-green-600 text-sm">Interview questions generated. Redirecting to interview setup...</p>
+              <p className="text-green-700 font-semibold text-lg">Resume processed successfully!</p>
+              <p className="text-green-600">Interview questions generated and ready to use.</p>
             </div>
           </div>
           
-          <div className="flex gap-3">
+          <div className="flex gap-4">
             <button
               onClick={() => router.push('/interview')}
-              className="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors text-sm font-medium"
+              className="bg-green-600 text-white px-6 py-3 rounded-xl hover:bg-green-700 transition-colors font-semibold"
             >
               Go to Interview Now
             </button>
@@ -274,7 +282,7 @@ export default function ResumeUploader({ onQuestionsGenerated }) {
                 setParsedText('');
                 localStorage.removeItem('interviewQuestions');
               }}
-              className="border border-green-600 text-green-600 px-4 py-2 rounded-lg hover:bg-green-50 transition-colors text-sm"
+              className="border-2 border-green-600 text-green-600 px-6 py-3 rounded-xl hover:bg-green-50 transition-colors font-semibold"
             >
               Upload Different Resume
             </button>
